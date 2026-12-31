@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+
+<body class="min-vh-100 d-flex flex-column">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Products</a>
+                    </li>
+                    {% if session.role == 'user' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart">Cart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/orders">Orders</a>
+                    </li>
+                    {% elif session.role == 'vendor' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/products">My Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/orders">Orders</a>
+                    </li>
+                    {% elif session.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if session.user_id %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            Account
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/login">User Login</a></li>
+                            <li><a class="dropdown-item" href="/register">User Register</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="/vendor/login">Vendor Login</a></li>
+                            <li><a class="dropdown-item" href="/vendor/register">Vendor Register</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="/admin/login">Admin Login</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Checkout Section -->
+    <div class="container my-5">
+        <h1 class="mb-4">Checkout</h1>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Shipping Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="checkoutForm" action="/checkout" method="post" onsubmit="return validateForm()">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="name" name="name"
+                                    placeholder="Enter your full name" value="{{ session.name }}" required readonly>
+                                <div id="nameError" class="text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                    placeholder="Enter your email" value="{{ session.email }}" required readonly>
+                                <div id="emailError" class="text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="address" class="form-label">Address</label>
+                                <textarea class="form-control" id="address" name="address" rows="3"
+                                    placeholder="Enter your address" required readonly>{{ session.address }}</textarea>
+                                <div id="addressError" class="text-danger"></div>
+                            </div>
+
+
+                            <hr class="my-4">
+
+                            <h5 class="mb-3">Payment Information</h5>
+
+                            <div class="mb-3">
+                                <label for="cardName" class="form-label">Name on Card</label>
+                                <input type="text" class="form-control" id="cardName" placeholder="Enter name on card"
+                                    required>
+                                <div id="cardNameError" class="text-danger"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="cardNumber" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="cardNumber" placeholder="Enter card number"
+                                    required>
+                                <div id="cardNumberError" class="text-danger"></div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="expiration" class="form-label">Expiration</label>
+                                    <input type="text" class="form-control" id="expiration" placeholder="MM/YY"
+                                        required>
+                                    <div id="expirationError" class="text-danger"></div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" placeholder="CVV" required>
+                                    <div id="cvvError" class="text-danger"></div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+ 
+
+                            <div class="d-grid">
+                                <button class="btn btn-primary btn-lg" type="submit">Place Order</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group mb-3">
+                            {% for item in cart_items %}
+                            <li class="list-group-item d-flex justify-content-between lh-sm">
+                                <div>
+                                    <h6 class="my-0">{{ item.name }}</h6>
+                                    <small class="text-muted">Quantity: {{ item.quantity }}</small>
+                                </div>
+                                <span class="text-muted">₹{{ (item.price * item.quantity)|round(2) }}</span>
+                            </li>
+                            {% endfor %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Subtotal</span>
+                                <strong>₹{{ total|round(2) }}</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between bg-light">
+                                <span class="text-primary">Total (USD)</span>
+                                <strong class="text-primary">₹{{ total|round(2) }}</strong>
+                            </li>
+                        </ul>
+
+
+                        <a href="/cart" class="btn btn-outline-primary d-block">
+                            <i class="bi bi-arrow-left"></i> Back to Cart
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-grow-1"></div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>E-Commerce</h5>
+                    <p>Your one-stop shop for all your needs.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white">Home</a></li>
+                        <li><a href="/products" class="text-white">Products</a></li>
+                        <li><a href="/login" class="text-white">Login</a></li>
+                        <li><a href="/register" class="text-white">Register</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <p><i class="bi bi-geo-alt-fill"></i> 123 E-Commerce St, City</p>
+                        <p><i class="bi bi-envelope-fill"></i> info@ecommerce.com</p>
+                        <p><i class="bi bi-telephone-fill"></i> +1 234 567 8900</p>
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 E-Commerce. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Form Validation Script -->
+    <script>
+        function validateForm() {
+            let isValid = true;
+
+            // Reset error messages
+            document.querySelectorAll('.text-danger').forEach(el => el.textContent = '');
+
+            // Make sure we have error elements for name and address
+            if (!document.getElementById('nameError')) {
+                const nameErrorDiv = document.createElement('div');
+                nameErrorDiv.id = 'nameError';
+                nameErrorDiv.className = 'text-danger';
+                document.getElementById('name').parentNode.appendChild(nameErrorDiv);
+            }
+
+            if (!document.getElementById('addressError')) {
+                const addressErrorDiv = document.createElement('div');
+                addressErrorDiv.id = 'addressError';
+                addressErrorDiv.className = 'text-danger';
+                document.getElementById('address').parentNode.appendChild(addressErrorDiv);
+            }
+
+            // Validate name
+            const name = document.getElementById('name').value;
+            if (name.trim() === '') {
+                document.getElementById('nameError').textContent = 'Full name is required';
+                isValid = false;
+            }
+
+            // Validate email
+            const email = document.getElementById('email').value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                document.getElementById('emailError').textContent = 'Please enter a valid email address';
+                isValid = false;
+            }
+
+            // Validate address
+            const address = document.getElementById('address').value;
+            if (address.trim() === '') {
+                document.getElementById('addressError').textContent = 'Address is required';
+                isValid = false;
+            }
+
+            // Validate country
+            const country = document.getElementById('country').value;
+            if (country === '') {
+                document.getElementById('countryError').textContent = 'Please select a country';
+                isValid = false;
+            }
+
+            // Validate state
+            const state = document.getElementById('state').value;
+            if (state === '') {
+                document.getElementById('stateError').textContent = 'Please select a state';
+                isValid = false;
+            }
+
+            // Validate zip
+            const zip = document.getElementById('zip').value;
+            if (zip.trim() === '') {
+                document.getElementById('zipError').textContent = 'Zip code is required';
+                isValid = false;
+            }
+
+            // Validate phone
+            const phone = document.getElementById('phone').value;
+            if (phone.trim() === '') {
+                document.getElementById('phoneError').textContent = 'Phone number is required';
+                isValid = false;
+            }
+
+            // Validate card name
+            const cardName = document.getElementById('cardName').value;
+            if (cardName.trim() === '') {
+                document.getElementById('cardNameError').textContent = 'Name on card is required';
+                isValid = false;
+            }
+
+            // Validate card number
+            const cardNumber = document.getElementById('cardNumber').value;
+            if (cardNumber.trim() === '' || cardNumber.length < 16) {
+                document.getElementById('cardNumberError').textContent = 'Please enter a valid card number';
+                isValid = false;
+            }
+
+            // Validate expiration
+            const expiration = document.getElementById('expiration').value;
+            const expirationRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+            if (!expirationRegex.test(expiration)) {
+                document.getElementById('expirationError').textContent = 'Please enter a valid expiration date (MM/YY)';
+                isValid = false;
+            }
+
+            // Validate CVV
+            const cvv = document.getElementById('cvv').value;
+            if (cvv.trim() === '' || cvv.length < 3) {
+                document.getElementById('cvvError').textContent = 'Please enter a valid CVV';
+                isValid = false;
+            }
+
+            return isValid;
+        }
+    </script>
+</body>
+
+</html>

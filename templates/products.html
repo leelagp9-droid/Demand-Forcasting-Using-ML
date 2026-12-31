@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body class="min-vh-100 d-flex flex-column">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/products">Products</a>
+                    </li>
+                    {% if session.role == 'user' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/cart">Cart</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/orders">Orders</a>
+                    </li>
+                    {% elif session.role == 'vendor' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/products">My Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/orders">Orders</a>
+                    </li>
+                    {% elif session.role == 'admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if session.user_id %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            Account
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/login">User Login</a></li>
+                            <li><a class="dropdown-item" href="/register">User Register</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/vendor/login">Vendor Login</a></li>
+                            <li><a class="dropdown-item" href="/vendor/register">Vendor Register</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/admin/login">Admin Login</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Products Section -->
+    <div class="container my-5">
+        <h1 class="mb-4">All Products</h1>
+        
+        <!-- Filter and Search -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search products...">
+                    <button class="btn btn-primary" type="button" onclick="filterProducts()">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="categoryFilter" class="form-select" onchange="filterProducts()">
+                    <option value="">All Categories</option>
+                    <option value="Electronics">Electronics</option>
+                    <option value="Fashion">Fashion</option>
+                    <option value="Home">Home & Living</option>
+                    <option value="Books">Books</option>
+                    <option value="Sports">Sports</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="sortOrder" class="form-select" onchange="filterProducts()">
+                    <option value="default">Sort By</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="name_asc">Name: A to Z</option>
+                    <option value="name_desc">Name: Z to A</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="row" id="productsContainer">
+            {% if products %}
+                {% for product in products %}
+                <div class="col-md-3 mb-4 product-card" 
+                     data-name="{{ product.name }}" 
+                     data-category="{{ product.category }}" 
+                     data-price="{{ product.price }}">
+                    <div class="card h-100">
+                        <img src="{{ product.image_url or 'https://via.placeholder.com/300' }}" class="card-img-top" alt="{{ product.name }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-truncate">{{ product.description }}</p>
+                            <p class="card-text fw-bold">₹{{ product.price }}</p>
+                            <div class="d-flex justify-content-between">
+                                <a href="/product/{{ product.id }}" class="btn btn-primary">View Details</a>
+                                {% if session.role == 'user' %}
+                                <form action="/add_to_cart" method="post" class="d-inline">
+                                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <input type="hidden" name="quantity" value="1">
+                                    <button type="submit" class="btn btn-outline-primary">
+                                        <i class="bi bi-cart-plus"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12 text-center">
+                    <p>No products found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex-grow-1"></div>
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>E-Commerce</h5>
+                    <p>Your one-stop shop for all your needs.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white">Home</a></li>
+                        <li><a href="/products" class="text-white">Products</a></li>
+                        <li><a href="/login" class="text-white">Login</a></li>
+                        <li><a href="/register" class="text-white">Register</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <p><i class="bi bi-geo-alt-fill"></i> 123 E-Commerce St, City</p>
+                        <p><i class="bi bi-envelope-fill"></i> info@ecommerce.com</p>
+                        <p><i class="bi bi-telephone-fill"></i> +1 234 567 8900</p>
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 E-Commerce. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Product Filtering Script -->
+    <script>
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            
+            const productCards = document.querySelectorAll('.product-card');
+            let visibleProducts = [];
+            
+            // Filter products
+            productCards.forEach(card => {
+                const productName = card.getAttribute('data-name').toLowerCase();
+                const productCategory = card.getAttribute('data-category');
+                
+                const nameMatch = productName.includes(searchTerm);
+                const categoryMatch = category === '' || productCategory === category;
+                
+                if (nameMatch && categoryMatch) {
+                    card.style.display = 'block';
+                    visibleProducts.push(card);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Sort products
+            if (sortOrder !== 'default' && visibleProducts.length > 0) {
+                const productsContainer = document.getElementById('productsContainer');
+                
+                visibleProducts.sort((a, b) => {
+                    if (sortOrder === 'price_asc') {
+                        return parseFloat(a.getAttribute('data-price')) - parseFloat(b.getAttribute('data-price'));
+                    } else if (sortOrder === 'price_desc') {
+                        return parseFloat(b.getAttribute('data-price')) - parseFloat(a.getAttribute('data-price'));
+                    } else if (sortOrder === 'name_asc') {
+                        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+                    } else if (sortOrder === 'name_desc') {
+                        return b.getAttribute('data-name').localeCompare(a.getAttribute('data-name'));
+                    }
+                });
+                
+                // Reorder elements
+                visibleProducts.forEach(product => {
+                    productsContainer.appendChild(product);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

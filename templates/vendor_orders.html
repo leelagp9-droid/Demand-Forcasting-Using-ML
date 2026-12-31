@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Orders</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+
+<body class="min-vh-100 d-flex flex-column">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/products">My Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/vendor/orders">Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/feedback">Feedback</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Orders Section -->
+    <div class="container my-5">
+        <h1 class="mb-4">Customer Orders</h1>
+
+        <!-- Filter Options -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="form-control"
+                        placeholder="Search by order ID or customer...">
+                    <button class="btn btn-outline-primary" type="button" onclick="filterOrders()">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="statusFilter" class="form-select" onchange="filterOrders()">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="sortOrder" class="form-select" onchange="filterOrders()">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                </select>
+            </div>
+        </div>
+
+        {% if orders %}
+        <div class="accordion" id="ordersAccordion">
+            {% for order in orders %}
+            <div class="accordion-item mb-3 border order-row" data-id="{{ order.id }}"
+                data-customer="{{ order.username }}" data-status="{{ order.status }}"
+                data-date="{{ order.created_at.strftime('%Y-%m-%d') }}">
+                <h2 class="accordion-header" id="heading{{ order.id }}">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#collapse{{ order.id }}">
+                        <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                            <span>
+                                <strong>Order #{{ order.id }}</strong>
+                            </span>
+                            <span>
+                                <i class="bi bi-person"></i> {{ order.username }}
+                            </span>
+                            <span class="text-muted">{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            <span class="badge bg-{{ 'success' if order.status == 'delivered' else 'warning' }}">
+                                {{ order.status|capitalize }}
+                            </span>
+                            <span class="text-primary">₹{{ order.total_amount }}</span>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse{{ order.id }}" class="accordion-collapse collapse"
+                    aria-labelledby="heading{{ order.id }}" data-bs-parent="#ordersAccordion">
+                    <div class="accordion-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Price</th>
+                                        <th>Quantity</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.order_items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="{{ item.image_url or 'https://via.placeholder.com/50' }}"
+                                                    alt="{{ item.name }}" class="img-thumbnail me-2"
+                                                    style="width: 50px;">
+                                                <a href="/product/{{ item.product_id }}">{{ item.name }}</a>
+                                            </div>
+                                        </td>
+                                        <td>₹{{ item.price }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>₹{{ (item.price * item.quantity)|round(2) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="text-end"><strong>Total for Your Products:</strong></td>
+                                        <td><strong>₹{{ order.order_items|sum(attribute='price')|round(2) }}</strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="mt-3">
+                            <h5>Order Status</h5>
+                            <div class="progress">
+                                {% if order.status == 'pending' %}
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 25%">Pending</div>
+                                {% elif order.status == 'processing' %}
+                                <div class="progress-bar bg-info" role="progressbar" style="width: 50%">Processing</div>
+                                {% elif order.status == 'shipped' %}
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 75%">Shipped</div>
+                                {% elif order.status == 'delivered' %}
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 100%">Delivered
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between mt-2 text-muted small">
+                                <span>Order Placed</span>
+                                <span>Processing</span>
+                                <span>Shipped</span>
+                                <span>Delivered</span>
+                            </div>
+                        </div>
+
+                        <!-- Update Order Status (for future implementation) -->
+                        <div class="mt-4">
+                            <h5>Update Status</h5>
+                            <form action="/vendor/update_order_status" method="post" class="row g-3">
+                                <input type="hidden" name="order_id" value="{{ order.id }}">
+                                <div class="col-md-8">
+                                    <select name="status" class="form-select">
+                                        <option value="pending" {% if order.status=='pending' %}selected{% endif %}>
+                                            Pending</option>
+                                        <option value="processing" {% if order.status=='processing' %}selected{% endif
+                                            %}>Processing</option>
+                                        <option value="shipped" {% if order.status=='shipped' %}selected{% endif %}>
+                                            Shipped</option>
+                                        <option value="delivered" {% if order.status=='delivered' %}selected{% endif %}>
+                                            Delivered</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-primary w-100">Update Status</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card text-center p-5">
+            <div class="card-body">
+                <i class="bi bi-bag-x display-1 text-muted mb-3"></i>
+                <h3>No orders found</h3>
+                <p class="text-muted">You haven't received any orders for your products yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="flex-grow-1"></div>
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>E-Commerce</h5>
+                    <p>Your one-stop shop for all your needs.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white">Home</a></li>
+                        <li><a href="/products" class="text-white">Products</a></li>
+                        <li><a href="/vendor/dashboard" class="text-white">Dashboard</a></li>
+                        <li><a href="/vendor/products" class="text-white">My Products</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <p><i class="bi bi-geo-alt-fill"></i> 123 E-Commerce St, City</p>
+                        <p><i class="bi bi-envelope-fill"></i> info@ecommerce.com</p>
+                        <p><i class="bi bi-telephone-fill"></i> +1 234 567 8900</p>
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 E-Commerce. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Order Filtering Script -->
+    <script>
+        function filterOrders() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            const orderRows = document.querySelectorAll('.order-row');
+            const orderArray = Array.from(orderRows);
+
+            // Filter orders
+            orderArray.forEach(row => {
+                const orderId = row.getAttribute('data-id');
+                const customer = row.getAttribute('data-customer').toLowerCase();
+                const orderStatus = row.getAttribute('data-status');
+
+                const idMatch = orderId.includes(searchTerm);
+                const customerMatch = customer.includes(searchTerm);
+                const statusMatch = status === '' || orderStatus === status;
+
+                if ((idMatch || customerMatch) && statusMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Sort orders
+            if (sortOrder === 'oldest') {
+                orderArray.sort((a, b) => {
+                    const dateA = new Date(a.getAttribute('data-date'));
+                    const dateB = new Date(b.getAttribute('data-date'));
+                    return dateA - dateB;
+                });
+            } else {
+                orderArray.sort((a, b) => {
+                    const dateA = new Date(a.getAttribute('data-date'));
+                    const dateB = new Date(b.getAttribute('data-date'));
+                    return dateB - dateA;
+                });
+            }
+
+            // Reorder in DOM
+            const parent = document.getElementById('ordersAccordion');
+            orderArray.forEach(row => {
+                parent.appendChild(row);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,66 @@
+2025-07-22 15:07:10,156 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-22 15:07:10,209 - recommendation_training - INFO - Processed user-item matrix with 2 users and 2 products
+2025-07-22 15:07:10,209 - recommendation_training - INFO - Calculated product similarity matrix of shape (8, 8)
+2025-07-22 15:07:10,212 - recommendation_training - INFO - Identified 8 popular products
+2025-07-22 15:07:10,212 - recommendation_training - INFO - Processed 0 frequently bought together product pairs
+2025-07-22 15:07:10,212 - recommendation_training - INFO - Recommendation model training completed in 0.06 seconds
+2025-07-22 15:14:50,287 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-22 15:14:50,396 - recommendation_training - INFO - Processed user-item matrix with 2 users and 2 products
+2025-07-22 15:14:50,396 - recommendation_training - INFO - Calculated product similarity matrix of shape (8, 8)
+2025-07-22 15:14:50,396 - recommendation_training - INFO - Identified 8 popular products
+2025-07-22 15:14:50,396 - recommendation_training - INFO - Processed 0 frequently bought together product pairs
+2025-07-22 15:14:50,397 - recommendation_training - INFO - Recommendation model training completed in 0.11 seconds
+2025-07-22 15:25:41,371 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-22 15:25:41,451 - recommendation_training - INFO - Processed user-item matrix with 3 users and 3 products
+2025-07-22 15:25:41,451 - recommendation_training - INFO - Calculated product similarity matrix of shape (8, 8)
+2025-07-22 15:25:41,451 - recommendation_training - INFO - Identified 8 popular products
+2025-07-22 15:25:41,451 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-22 15:25:41,451 - recommendation_training - INFO - Recommendation model training completed in 0.08 seconds
+2025-07-28 18:57:48,089 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-28 18:57:48,375 - recommendation_training - INFO - Processed user-item matrix with 3 users and 3 products
+2025-07-28 18:57:48,375 - recommendation_training - INFO - Calculated product similarity matrix of shape (27, 27)
+2025-07-28 18:57:48,375 - recommendation_training - INFO - Identified 10 popular products
+2025-07-28 18:57:48,375 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-28 18:57:48,378 - recommendation_training - INFO - Recommendation model training completed in 0.29 seconds
+2025-07-28 19:10:32,164 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-28 19:10:32,291 - recommendation_training - INFO - Processed user-item matrix with 4 users and 5 products
+2025-07-28 19:10:32,291 - recommendation_training - INFO - Calculated product similarity matrix of shape (27, 27)
+2025-07-28 19:10:32,291 - recommendation_training - INFO - Identified 10 popular products
+2025-07-28 19:10:32,294 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-28 19:10:32,294 - recommendation_training - INFO - Recommendation model training completed in 0.13 seconds
+2025-07-28 19:15:33,759 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-28 19:15:33,806 - recommendation_training - INFO - Processed user-item matrix with 5 users and 5 products
+2025-07-28 19:15:33,806 - recommendation_training - INFO - Calculated product similarity matrix of shape (27, 27)
+2025-07-28 19:15:33,806 - recommendation_training - INFO - Identified 10 popular products
+2025-07-28 19:15:33,806 - recommendation_training - INFO - Processed 2 frequently bought together product pairs
+2025-07-28 19:15:33,806 - recommendation_training - INFO - Recommendation model training completed in 0.05 seconds
+2025-07-28 19:32:33,540 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-28 19:32:33,581 - recommendation_training - INFO - Processed user-item matrix with 4 users and 9 products
+2025-07-28 19:32:33,584 - recommendation_training - INFO - Calculated product similarity matrix of shape (26, 26)
+2025-07-28 19:32:33,584 - recommendation_training - INFO - Identified 10 popular products
+2025-07-28 19:32:33,584 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-28 19:32:33,584 - recommendation_training - INFO - Recommendation model training completed in 0.04 seconds
+2025-07-28 19:32:54,788 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-28 19:32:54,879 - recommendation_training - INFO - Processed user-item matrix with 4 users and 9 products
+2025-07-28 19:32:54,879 - recommendation_training - INFO - Calculated product similarity matrix of shape (26, 26)
+2025-07-28 19:32:54,879 - recommendation_training - INFO - Identified 10 popular products
+2025-07-28 19:32:54,879 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-28 19:32:54,879 - recommendation_training - INFO - Recommendation model training completed in 0.09 seconds
+2025-07-29 08:06:30,403 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-29 08:06:30,580 - recommendation_training - INFO - Processed user-item matrix with 4 users and 9 products
+2025-07-29 08:06:30,581 - recommendation_training - INFO - Calculated product similarity matrix of shape (26, 26)
+2025-07-29 08:06:30,581 - recommendation_training - INFO - Identified 10 popular products
+2025-07-29 08:06:30,581 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-29 08:06:30,581 - recommendation_training - INFO - Recommendation model training completed in 0.18 seconds
+2025-07-29 08:20:01,619 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-29 08:20:01,699 - recommendation_training - INFO - Processed user-item matrix with 7 users and 13 products
+2025-07-29 08:20:01,699 - recommendation_training - INFO - Calculated product similarity matrix of shape (26, 26)
+2025-07-29 08:20:01,699 - recommendation_training - INFO - Identified 10 popular products
+2025-07-29 08:20:01,699 - recommendation_training - INFO - Processed 1 frequently bought together product pairs
+2025-07-29 08:20:01,699 - recommendation_training - INFO - Recommendation model training completed in 0.08 seconds
+2025-07-29 09:01:30,452 - recommendation_training - INFO - Starting recommendation model training...
+2025-07-29 09:01:30,488 - recommendation_training - INFO - Processed user-item matrix with 7 users and 12 products
+2025-07-29 09:01:30,488 - recommendation_training - INFO - Calculated product similarity matrix of shape (25, 25)
+2025-07-29 09:01:30,488 - recommendation_training - INFO - Identified 10 popular products
+2025-07-29 09:01:30,488 - recommendation_training - INFO - Processed 2 frequently bought together product pairs
+2025-07-29 09:01:30,488 - recommendation_training - INFO - Recommendation model training completed in 0.04 seconds

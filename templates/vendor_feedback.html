@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Feedback</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+
+<body class="min-vh-100 d-flex flex-column">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/products">My Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/vendor/orders">Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/vendor/feedback">Feedback</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Feedback Section -->
+    <div class="container my-5">
+        <h1 class="mb-4">Customer Feedback</h1>
+
+        <!-- Filter Options -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="form-control"
+                        placeholder="Search by product or customer...">
+                    <button class="btn btn-outline-primary" type="button" onclick="filterFeedback()">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="ratingFilter" class="form-select" onchange="filterFeedback()">
+                    <option value="">All Ratings</option>
+                    <option value="5">5 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="2">2 Stars</option>
+                    <option value="1">1 Star</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select id="sortOrder" class="form-select" onchange="filterFeedback()">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="highest">Highest Rating</option>
+                    <option value="lowest">Lowest Rating</option>
+                </select>
+            </div>
+        </div>
+
+        {% if feedback %}
+        <div class="row" id="feedbackContainer">
+            {% for item in feedback %}
+            <div class="col-md-6 mb-4 feedback-item" data-product="{{ item.product_name }}"
+                data-customer="{{ item.username }}" data-rating="{{ item.rating }}"
+                data-date="{{ item.created_at.strftime('%Y-%m-%d') }}">
+                <div class="card h-100">
+                    <div class="card-header bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ item.product_name }}</h5>
+                            <div>
+                                {% for i in range(5) %}
+                                <i class="bi bi-star{{ '-fill' if i < item.rating else '' }} text-warning"></i>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ item.comment }}</p>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-person"></i> {{ item.username }}
+                            </small>
+                            <small class="text-muted">{{ item.created_at.strftime('%Y-%m-%d') }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card text-center p-5">
+            <div class="card-body">
+                <i class="bi bi-chat-square-text display-1 text-muted mb-3"></i>
+                <h3>No feedback found</h3>
+                <p class="text-muted">You haven't received any feedback for your products yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="flex-grow-1"></div>
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>E-Commerce</h5>
+                    <p>Your one-stop shop for all your needs.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white">Home</a></li>
+                        <li><a href="/products" class="text-white">Products</a></li>
+                        <li><a href="/vendor/dashboard" class="text-white">Dashboard</a></li>
+                        <li><a href="/vendor/products" class="text-white">My Products</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <p><i class="bi bi-geo-alt-fill"></i> 123 E-Commerce St, City</p>
+                        <p><i class="bi bi-envelope-fill"></i> info@ecommerce.com</p>
+                        <p><i class="bi bi-telephone-fill"></i> +1 234 567 8900</p>
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 E-Commerce. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Feedback Filtering Script -->
+    <script>
+        function filterFeedback() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const rating = document.getElementById('ratingFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            const feedbackItems = document.querySelectorAll('.feedback-item');
+            const feedbackArray = Array.from(feedbackItems);
+
+            // Filter feedback
+            feedbackArray.forEach(item => {
+                const product = item.getAttribute('data-product').toLowerCase();
+                const customer = item.getAttribute('data-customer').toLowerCase();
+                const itemRating = item.getAttribute('data-rating');
+
+                const productMatch = product.includes(searchTerm);
+                const customerMatch = customer.includes(searchTerm);
+                const ratingMatch = rating === '' || itemRating === rating;
+
+                if ((productMatch || customerMatch) && ratingMatch) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Sort feedback
+            const container = document.getElementById('feedbackContainer');
+
+            if (sortOrder === 'oldest') {
+                feedbackArray.sort((a, b) => {
+                    const dateA = new Date(a.getAttribute('data-date'));
+                    const dateB = new Date(b.getAttribute('data-date'));
+                    return dateA - dateB;
+                });
+            } else if (sortOrder === 'highest') {
+                feedbackArray.sort((a, b) => {
+                    return b.getAttribute('data-rating') - a.getAttribute('data-rating');
+                });
+            } else if (sortOrder === 'lowest') {
+                feedbackArray.sort((a, b) => {
+                    return a.getAttribute('data-rating') - b.getAttribute('data-rating');
+                });
+            } else { // newest
+                feedbackArray.sort((a, b) => {
+                    const dateA = new Date(a.getAttribute('data-date'));
+                    const dateB = new Date(b.getAttribute('data-date'));
+                    return dateB - dateA;
+                });
+            }
+
+            // Reorder in DOM
+            feedbackArray.forEach(item => {
+                container.appendChild(item);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Orders</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+
+<body class="min-vh-100 d-flex flex-column">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">E-Commerce</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/users">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/vendors">Vendors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/admin/orders">Orders</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/feedback">Feedback</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/reports">Reports</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
+                            data-bs-toggle="dropdown">
+                            {{ session.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/logout">Logout</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-info alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Orders Content -->
+    <div class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Orders Management</h1>
+            <div>
+                <form class="d-flex" method="GET" action="/admin/orders">
+                    <input class="form-control me-2" type="search" placeholder="Search by order ID or customer"
+                        name="search" value="{{ search if search }}">
+                    <button class="btn btn-outline-primary" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Orders Overview</h5>
+                <div>
+                    <span class="badge bg-info me-2">{{ orders|length }} Total Orders</span>
+                    <div class="dropdown d-inline-block">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button"
+                            id="statusFilterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            Filter by Status
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="statusFilterDropdown">
+                            <li><a class="dropdown-item" href="/admin/orders">All Orders</a></li>
+                            <li><a class="dropdown-item" href="/admin/orders?status=pending">Pending</a></li>
+                            <li><a class="dropdown-item" href="/admin/orders?status=processing">Processing</a></li>
+                            <li><a class="dropdown-item" href="/admin/orders?status=shipped">Shipped</a></li>
+                            <li><a class="dropdown-item" href="/admin/orders?status=delivered">Delivered</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card bg-primary text-white">
+                            <div class="card-body py-3">
+                                <h6 class="card-title">Pending Orders</h6>
+                                <h3 class="mb-0">{{ pending_count }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-warning text-dark">
+                            <div class="card-body py-3">
+                                <h6 class="card-title">Processing Orders</h6>
+                                <h3 class="mb-0">{{ processing_count }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-info text-white">
+                            <div class="card-body py-3">
+                                <h6 class="card-title">Shipped Orders</h6>
+                                <h3 class="mb-0">{{ shipped_count }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card bg-success text-white">
+                            <div class="card-body py-3">
+                                <h6 class="card-title">Delivered Orders</h6>
+                                <h3 class="mb-0">{{ delivered_count }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if orders %}
+                            {% for order in orders %}
+                            <tr>
+                                <td>{{ order.id }}</td>
+                                <td>{{ order.username }}</td>
+                                <td>₹{{ order.total_amount }}</td>
+                                <td>
+                                    {% if order.status == 'pending' %}
+                                    <span class="badge bg-primary">Pending</span>
+                                    {% elif order.status == 'processing' %}
+                                    <span class="badge bg-warning text-dark">Processing</span>
+                                    {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-info">Shipped</span>
+                                    {% elif order.status == 'delivered' %}
+                                    <span class="badge bg-success">Delivered</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ order.created_at }}</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                        data-bs-target="#orderDetailsModal{{ order.id }}">
+                                        <i class="bi bi-info-circle"></i> Details
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-success" data-bs-toggle="modal"
+                                        data-bs-target="#updateStatusModal{{ order.id }}">
+                                        <i class="bi bi-arrow-clockwise"></i> Update Status
+                                    </button>
+
+                                    <!-- Order Details Modal -->
+                                    <div class="modal fade" id="orderDetailsModal{{ order.id }}" tabindex="-1"
+                                        aria-labelledby="orderDetailsModalLabel{{ order.id }}" aria-hidden="true">
+                                        <div class="modal-dialog modal-lg">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="orderDetailsModalLabel{{ order.id }}">
+                                                        Order #{{ order.id }} Details</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="row mb-3">
+                                                        <div class="col-md-6">
+                                                            <h6>Customer Information</h6>
+                                                            <p><strong>Name:</strong> {{ order.username }}</p>
+                                                            <p><strong>Email:</strong> {{ order.email }}</p>
+                                                            <p><strong>Address:</strong> {{ order.address }}</p>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <h6>Order Information</h6>
+                                                            <p><strong>Order Date:</strong> {{ order.created_at }}</p>
+                                                            <p><strong>Status:</strong>
+                                                                {% if order.status == 'pending' %}
+                                                                <span class="badge bg-primary">Pending</span>
+                                                                {% elif order.status == 'processing' %}
+                                                                <span
+                                                                    class="badge bg-warning text-dark">Processing</span>
+                                                                {% elif order.status == 'shipped' %}
+                                                                <span class="badge bg-info">Shipped</span>
+                                                                {% elif order.status == 'delivered' %}
+                                                                <span class="badge bg-success">Delivered</span>
+                                                                {% endif %}
+                                                            </p>
+                                                            <p><strong>Total Amount:</strong> ₹{{ order.total_amount }}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <h6>Order Items</h6>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>Product</th>
+                                                                    <th>Price</th>
+                                                                    <th>Quantity</th>
+                                                                    <th>Subtotal</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                {% for item in order.get('items', []) %}
+                                                                <tr>
+                                                                    <td>{{ item.product_name }}</td>
+                                                                    <td>₹{{ item.price }}</td>
+                                                                    <td>{{ item.quantity }}</td>
+                                                                    <td>₹{{ item.price * item.quantity }}</td>
+                                                                </tr>
+                                                                {% endfor %}
+                                                            </tbody>
+                                                            <tfoot>
+                                                                <tr>
+                                                                    <th colspan="3" class="text-end">Total:</th>
+                                                                    <th>₹{{ order.total_amount }}</th>
+                                                                </tr>
+                                                            </tfoot>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary"
+                                                        data-bs-dismiss="modal">Close</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Update Status Modal -->
+                                    <div class="modal fade" id="updateStatusModal{{ order.id }}" tabindex="-1"
+                                        aria-labelledby="updateStatusModalLabel{{ order.id }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title" id="updateStatusModalLabel{{ order.id }}">
+                                                        Update Order #{{ order.id }} Status</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                                        aria-label="Close"></button>
+                                                </div>
+                                                <form action="/admin/update_order_status/{{ order.id }}" method="POST">
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label for="status" class="form-label">Order Status</label>
+                                                            <select class="form-select" id="status" name="status"
+                                                                required>
+                                                                <option value="pending" {% if order.status=='pending'
+                                                                    %}selected{% endif %}>Pending</option>
+                                                                <option value="processing" {% if
+                                                                    order.status=='processing' %}selected{% endif %}>
+                                                                    Processing</option>
+                                                                <option value="shipped" {% if order.status=='shipped'
+                                                                    %}selected{% endif %}>Shipped</option>
+                                                                <option value="delivered" {% if
+                                                                    order.status=='delivered' %}selected{% endif %}>
+                                                                    Delivered</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-success">Update
+                                                            Status</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center">No orders found.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-grow-1"></div>
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>E-Commerce</h5>
+                    <p>Your one-stop shop for all your needs.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white">Home</a></li>
+                        <li><a href="/admin/dashboard" class="text-white">Dashboard</a></li>
+                        <li><a href="/admin/users" class="text-white">Users</a></li>
+                        <li><a href="/admin/products" class="text-white">Products</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <address>
+                        <p><i class="bi bi-geo-alt-fill"></i> 123 E-Commerce St, City</p>
+                        <p><i class="bi bi-envelope-fill"></i> info@ecommerce.com</p>
+                        <p><i class="bi bi-telephone-fill"></i> +1 234 567 8900</p>
+                    </address>
+                </div>
+            </div>
+            <hr>
+            <div class="text-center">
+                <p>&copy; 2025 E-Commerce. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
