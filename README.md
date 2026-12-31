@@ -26,7 +26,6 @@ Evaluation Metrics
 - MAE
 - RMSE
 - MAPE
-- R2 Score
 
 Project Status
 Research and documentation completed. Practical implementation is pending.
