@@ -27,9 +27,6 @@ Evaluation Metrics
 - RMSE
 - MAPE
 
-Project Status
-Research and documentation completed. Practical implementation is pending.
-
 Conclusion
 This project explores machine learning techniques for understanding and forecasting e-commerce demand.
 
