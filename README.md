@@ -20,8 +20,6 @@ Project Modules
 
 Algorithms Studied
 - LSTM
-- XGBoost
-- SARIMA
 - Random Forest
 
 Evaluation Metrics
